@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For BABY DEE ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0; height: 100vh;
+            background: radial-gradient(circle at top, #1a0033, #000);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; color: white;
+        }
+
+        .heart {
+            position: absolute; width: 20px; height: 20px;
+            background: red; transform: rotate(45deg);
+            animation: float 6s infinite ease-in; opacity: 0;
+        }
+        .heart:before, .heart:after {
+            content: ""; position: absolute; width: 20px; height: 20px;
+            background: red; border-radius: 50%;
+        }
+        .heart:before { top: -10px; left: 0; }
+        .heart:after { left: -10px; top: 0; }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(45deg); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(45deg); opacity: 0; }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            padding: 40px; border-radius: 25px;
+            box-shadow: 0 0 60px rgba(255, 0, 150, 0.3);
+            width: 90%; max-width: 500px; text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glow {
+            font-size: 28px; font-weight: bold;
+            animation: glow 2s infinite alternate;
+            margin-bottom: 10px;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ff00ff; }
+            to { text-shadow: 0 0 20px #ff00ff, 0 0 30px #ff0080; }
+        }
+
+        #countdown { font-size: 24px; margin: 20px 0; letter-spacing: 2px; font-family: monospace; }
+
+        .btn {
+            padding: 15px 30px; border-radius: 50px; border: none;
+            font-size: 18px; background: linear-gradient(45deg, #ff0080, #ff8c00);
+            color: white; cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(255, 0, 128, 0.6); }
+
+        #giftBtn { display: none; } /* Hidden until countdown hits zero */
+
+        #message {
+            margin-top: 20px; font-size: 18px; line-height: 1.6;
+            white-space: pre-line; /* Preserves line breaks */
+        }
+
+        #lock {
+            position: fixed; inset: 0; background: black;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 100;
+        }
+        input { padding: 12px; border-radius: 10px; border: none; margin: 15px; width: 200px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="heart" style="left:10%; animation-delay:0s"></div>
+    <div class="heart" style="left:35%; animation-delay:2s"></div>
+    <div class="heart" style="left:65%; animation-delay:4s"></div>
+    <div class="heart" style="left:85%; animation-delay:1s"></div>
+
+    <div id="lock">
+        <h2>Enter Secret Password 💖</h2>
+        <input type="password" id="pass" placeholder="Hint: Her Birthday">
+        <button class="btn" onclick="unlock()">Unlock</button>
+    </div>
+
+    <div class="card" id="main" style="display:none;">
+        <div class="glow">✨ DEBORAH ✨ <br>❤️ BABY DEE ❤️</div>
+        <div id="countdown">Loading...</div>
+        <button id="giftBtn" class="btn" onclick="openGift()">Open Your Surprise 🎁</button>
+        <div id="message"></div>
+    </div>
+
+    <audio id="music" loop>
+        <source src="https://www.chosic.com/wp-content/uploads/2021/04/Happy-Birthday-To-You-Instrumental.mp3" type="audio/mpeg">
+    </audio>
+
+<script>
+    const PASSWORD = "BabyDee23";
+    const birthday = new Date("April 23, 2026 00:00:00").getTime();
+    let timeOffset = 0;
+
+    function unlock() {
+        if(document.getElementById("pass").value === PASSWORD){
+            document.getElementById("lock").style.display="none";
+            document.getElementById("main").style.display="block";
+            startCountdown();
+        } else {
+            alert("Wrong Password 💔");
+        }
+    }
+
+    async function startCountdown() {
+        // Sync with server time once to prevent cheating/local clock errors
+        try {
+            const res = await fetch("https://worldtimeapi.org/api/ip");
+            const data = await res.json();
+            const serverTime = new Date(data.utc_datetime).getTime();
+            timeOffset = serverTime - Date.now();
+        } catch (e) {
+            console.log("Using local time as fallback");
+        }
+
+        const timer = setInterval(() => {
+            const now = Date.now() + timeOffset;
+            const distance = birthday - now;
+
+            if (distance > 0) {
+                let d = Math.floor(distance / (1000 * 60 * 60 * 24));
+                let h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                let m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                let s = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById("countdown").innerHTML = 
+                    `${String(d).padStart(2,'0')}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+            } else {
+                document.getElementById("countdown").innerHTML = "IT'S YOUR DAY! 🎂";
+                document.getElementById("giftBtn").style.display = "inline-block";
+                fireworks();
+                clearInterval(timer);
+            }
+        }, 1000);
+    }
+
+    function fireworks() {
+        const duration = 15 * 1000;
+        const animationEnd = Date.now() + duration;
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+        const interval = setInterval(function() {
+            const timeLeft = animationEnd - Date.now();
+            if (timeLeft <= 0) return clearInterval(interval);
+
+            const particleCount = 50 * (timeLeft / duration);
+            confetti({...defaults, particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 }});
+        }, 250);
+    }
+
+    function openGift() {
+        const btn = document.getElementById("giftBtn");
+        btn.style.display = "none";
+        
+        const audio = document.getElementById("music");
+        audio.play().catch(e => console.log("Audio play failed: ", e));
+        
+        typeMessage();
+    }
+
+    function typeMessage() {
+        const text = "Happy Birthday To My One And Only BABY DEE ❤️✨\n\n" +
+                     "Deborah, today we aren't just celebrating a date, we are celebrating the gift that you are to this world. " +
+                     "You carry a grace and a light that is rare to find, and I hope you know how deeply you are valued.\n\n" +
+                     "In this new chapter, my prayer is for divine favor to locate you in everything you do. " +
+                     "May God open doors for you that no man can shut, and may He grant you the wisdom to navigate every " +
+                     "elevation that is coming your way this year.\n\n" +
+                     "May you experience unstoppable success, deep-rooted peace, and a joy that overflows. " +
+                     "May every seed of hard work you've planted begin to bloom into a harvest of greatness.\n\n" +
+                     "You are precious. You are powerful. You are a Queen in your own right. 👑\n\n" +
+                     "Keep shining, keep smiling, and never forget how much you are loved. Happy Birthday, Baby Dee! 💖🎂";
+
+        let i = 0;
+        const msg = document.getElementById("message");
+        
+        function typing() {
+            if (i < text.length) {
+                msg.innerHTML += text.charAt(i) === "\n" ? "<br>" : text.charAt(i);
+                i++;
+                setTimeout(typing, 50);
+            }
+        }
+        typing();
+    }
+</script>
+
+</body>
+</html>
